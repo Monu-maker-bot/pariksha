@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pariksha.com - Live Mock Test</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            /* Premium Colors */
+            --primary: #2563eb;       
+            --secondary: #3b82f6;     
+            --bg-main: #f8fafc;       
+            --bg-card: #ffffff;       
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --card-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+
+            /* Status Colors */
+            --c-unans: #ef4444;       
+            --c-ans: #10b981;         
+            --c-mark: #8b5cf6;        
+            --c-mark-ans: #0ea5e9;    
+        }
+
+        body.dark-mode {
+            --primary: #60a5fa;
+            --secondary: #3b82f6;
+            --bg-main: #020617;
+            --bg-card: #0f172a;
+            --text-dark: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-light: #1e293b;
+            --card-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s ease; }
+        
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-main); color: var(--text-dark); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* --- HEADER --- */
+        header { background-color: var(--bg-card); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--card-shadow); border-bottom: 1px solid var(--border-light); z-index: 10; }
+        
+        .brand-name { font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; display: flex; align-items: center; gap: 12px;}
+        .brand-logo { width: 35px; height: 35px; fill: var(--primary); }
+
+        .header-tools { display: flex; align-items: center; gap: 15px; }
+        .theme-toggle { background: var(--bg-main); border: 1px solid var(--border-light); color: var(--text-dark); padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; font-family: 'Outfit'; transition: all 0.3s; }
+        .theme-toggle:hover { filter: brightness(0.95); transform: translateY(-2px); }
+        
+        .timer-box { font-family: 'Outfit'; font-size: 1.6rem; font-weight: 700; color: #ef4444; background: rgba(239, 68, 68, 0.1); padding: 8px 25px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.2); }
+
+        /* --- SCREENS --- */
+        .screen { display: none; flex: 1; overflow: hidden; padding: 20px; gap: 20px; animation: fadeIn 0.5s ease; }
+        .screen.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card { background: var(--bg-card); border-radius: 16px; box-shadow: var(--card-shadow); border: 1px solid var(--border-light); display: flex; flex-direction: column; overflow: hidden; }
+
+        /* --- 1. START SCREEN --- */
+        #instruction-screen { justify-content: center; align-items: center; overflow-y: auto; }
+        .inst-box { max-width: 700px; width: 100%; padding: 50px; text-align: center; }
+        .greeting { font-family: 'Outfit'; font-size: 3.5rem; color: var(--primary); font-weight: 800; margin-bottom: 10px; }
+        
+        .inst-details { background: rgba(37,99,235,0.05); padding: 25px; border-radius: 12px; border: 1px solid rgba(37,99,235,0.2); text-align: left; margin: 30px 0; font-size: 1.1rem; line-height: 1.8; color: var(--text-dark);}
+        
+        .agree-box { background: var(--bg-main); padding: 15px; border-radius: 10px; border: 1px solid var(--border-light); margin-bottom: 30px; display: flex; align-items: center; gap: 12px; text-align: left;}
+        .agree-box input { transform: scale(1.4); cursor: pointer; accent-color: var(--primary); }
+        
+        .btn-start { background: var(--primary); color: white; width: 100%; padding: 18px; font-size: 1.3rem; border: none; border-radius: 12px; font-weight: 700; font-family: 'Outfit'; cursor: pointer; opacity: 0.5; pointer-events: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);}
+        .btn-start.active { opacity: 1; pointer-events: auto; }
+        .btn-start.active:hover { background: #1d4ed8; transform: translateY(-3px); box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);}
+
+        /* --- 2. EXAM SCREEN --- */
+        .exam-area { flex: 1; }
+        .subject-tabs { display: flex; border-bottom: 1px solid var(--border-light); background: var(--bg-main); }
+        .tab { flex: 1; text-align: center; padding: 18px; font-family: 'Outfit'; font-weight: 700; font-size: 1.15rem; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.3s; }
+        .tab.active { color: var(--primary); border-bottom-color: var(--primary); background: var(--bg-card); }
+
+        .q-header { padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-light); }
+        .q-num { font-family: 'Outfit'; font-size: 1.6rem; font-weight: 700; color: var(--text-dark); }
+        .q-badge { background: var(--bg-main); color: var(--text-dark); padding: 6px 15px; border-radius: 20px; font-size: 0.95rem; font-weight: 600; border: 1px solid var(--border-light); }
+
+        .q-body { padding: 30px; flex: 1; overflow-y: auto; font-size: 1.2rem; line-height: 1.7; }
+        .options-list { display: flex; flex-direction: column; gap: 14px; margin-top: 25px; }
+        .opt-item { padding: 18px 20px; border: 2px solid var(--border-light); border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 15px; background: var(--bg-card); font-weight: 500; transition: all 0.2s; }
+        .opt-item:hover { border-color: var(--text-muted); transform: translateX(5px); }
+        .opt-item.selected { border-color: var(--primary); background: rgba(37, 99, 235, 0.05); box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1); transform: translateX(5px); }
+        .opt-item input { transform: scale(1.4); cursor: pointer; accent-color: var(--primary); }
+
+        .actions { padding: 20px 30px; background: var(--bg-main); border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; }
+        .btn { padding: 15px 30px; border-radius: 10px; font-family: 'Outfit'; font-size: 1.1rem; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn:active { transform: scale(0.95); }
+        .btn-outline { background: var(--bg-card); border: 1px solid var(--border-light); color: var(--text-dark); }
+        .btn-mark { background: rgba(139, 92, 246, 0.1); border: 1px solid var(--c-mark); color: var(--c-mark); }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+
+        /* --- EXAM SCREEN (Right Palette) --- */
+        .palette-area { width: 380px; display: flex; flex-direction: column; }
+        .legend-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 20px; border-bottom: 1px solid var(--border-light); background: var(--bg-main); font-size: 0.95rem; font-weight: 500; }
+        .legend-item { display: flex; align-items: center; gap: 10px; }
+        .l-box { width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--border-light);}
+
+        /* Strict Attribute Styling for Colors */
+        .p-btn, .l-box { background-color: var(--bg-card); color: var(--text-dark); border-color: var(--border-light); }
+        [data-status="unans"] { background-color: var(--c-unans) !important; color: white !important; border-color: var(--c-unans) !important; }
+        [data-status="ans"] { background-color: var(--c-ans) !important; color: white !important; border-color: var(--c-ans) !important; }
+        [data-status="mark"] { background-color: var(--c-mark) !important; color: white !important; border-color: var(--c-mark) !important; }
+        [data-status="mark-ans"] { background-color: var(--c-mark-ans) !important; color: white !important; border-color: var(--c-mark-ans) !important; }
+
+        .palette-title { padding: 20px; font-family: 'Outfit'; font-weight: 800; font-size: 1.2rem; color: var(--primary); border-bottom: 1px solid var(--border-light); text-align: center; }
+        .grid-wrap { padding: 20px; overflow-y: auto; flex: 1; }
+        .p-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        
+        .p-btn { aspect-ratio: 1; border-radius: 8px; border: 2px solid; font-family: 'Inter'; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 1.1rem; transition: all 0.2s;}
+        .p-btn.active { outline: 3px solid var(--text-dark); outline-offset: 2px; transform: scale(1.15); z-index: 2; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+        .submit-wrap { padding: 20px; border-top: 1px solid var(--border-light); background: var(--bg-card); }
+        .btn-submit { background: #10b981; color: white; width: 100%; padding: 18px; font-size: 1.25rem; font-family: 'Outfit'; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); border-radius: 12px; border: none; font-weight: 800; cursor: pointer; transition: all 0.3s;}
+        .btn-submit:hover { background: #059669; transform: translateY(-2px); }
+
+        /* --- 3. RESULT SCREEN (10 GRAPHS) --- */
+        #result-screen { flex-direction: column; align-items: center; overflow-y: auto; padding-top: 20px;}
+        .res-container { max-width: 1100px; width: 100%; gap: 20px; display: flex; flex-direction: column; margin-bottom: 40px;}
+        
+        .res-hero { padding: 40px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, var(--bg-card), var(--bg-main)); }
+        .res-greeting h1 { font-family: 'Outfit'; font-size: 2.8rem; color: var(--primary); margin-bottom: 5px; }
+        .wishes-text { font-size: 1.2rem; font-weight: 600; margin-top: 5px; font-family: 'Inter'; }
+
+        .score-display { text-align: center; }
+        .score-display h2 { font-family: 'Outfit'; font-size: 6rem; color: var(--primary); line-height: 1; text-shadow: 0 10px 30px rgba(37, 99, 235, 0.2);}
+        .score-display span { font-size: 1.3rem; color: var(--text-muted); font-weight: 700; }
+
+        .graph-card { padding: 40px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border-light); box-shadow: var(--card-shadow); }
+        .graph-title { font-family: 'Outfit'; font-size: 1.8rem; font-weight: 800; color: var(--text-dark); border-bottom: 2px solid var(--border-light); padding-bottom: 15px; margin-bottom: 30px; }
+
+        /* 10 Graphs Grid System */
+        .graphs-grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 50px; }
+        
+        .bar-container { display: flex; flex-direction: column; gap: 15px; }
+        .bar-row { display: flex; flex-direction: column; gap: 8px; }
+        .bar-header { display: flex; justify-content: space-between; align-items: center; }
+        .bar-label { font-weight: 700; font-family: 'Outfit'; font-size: 1.15rem; color: var(--text-dark); }
+        .bar-score { font-weight: 800; color: var(--primary); font-size: 1.1rem; font-family: 'Outfit'; }
+        
+        .bar-track { width: 100%; height: 20px; background: var(--bg-main); border-radius: 10px; overflow: hidden; display: flex; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); border: 1px solid var(--border-light); }
+        .bar-fill { height: 100%; border-radius: 10px; transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1); } /* Bouncy Smooth Transition */
+        
+        /* Gradients for Graphs */
+        .fill-g1 { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+        .fill-g2 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .fill-g3 { background: linear-gradient(90deg, #10b981, #34d399); }
+        .fill-g4 { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+        .fill-g5 { background: linear-gradient(90deg, #ec4899, #f472b6); }
+        .fill-g6 { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+        .fill-g7 { background: linear-gradient(90deg, #f97316, #fb923c); }
+        .fill-g8 { background: linear-gradient(90deg, #14b8a6, #2dd4bf); }
+        .fill-g9 { background: linear-gradient(90deg, #6366f1, #818cf8); }
+        .fill-g10 { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+        .res-actions { display: flex; justify-content: center; margin-top: 20px; }
+        .res-btn-blue { width: 100%; max-width: 500px; padding: 20px; font-size: 1.3rem; text-align: center; border-radius: 12px; font-weight: 800; cursor: pointer; border: none; font-family: 'Outfit'; transition: all 0.3s; background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); }
+        .res-btn-blue:hover { background: #1d4ed8; transform: translateY(-3px); }
+
+        /* --- MODAL: CONFIRM SUBMIT --- */
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-card { background: var(--bg-card); padding: 40px; border-radius: 16px; width: 90%; max-width: 500px; text-align: center; border: 1px solid var(--border-light); animation: fadeIn 0.3s ease; }
+        .modal-card h2 { font-family: 'Outfit'; color: var(--primary); margin-bottom: 10px; font-size: 2rem;}
+        
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-name">
+            <!-- Premium Target/Book SVG Logo -->
+            <svg class="brand-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+            Pariksha.com
+        </div>
+        <div class="header-tools">
+            <button class="theme-toggle" onclick="toggleTheme()">☀️ / 🌙 Dark Mode</button>
+            <div class="timer-box" id="global-timer">180:00</div>
+        </div>
+    </header>
+
+    <!-- 1. START SCREEN -->
+    <div class="screen active" id="instruction-screen">
+        <div class="card inst-box">
+            <div class="greeting">All the Best!</div>
+            <p style="color: var(--text-muted); font-size: 1.2rem;">Welcome to Pariksha.com's Official 720 Marks NEET Simulator.</p>
+            
+            <div class="inst-details">
+                <strong>Exam Structure (180 Questions):</strong><br><br>
+                • Physics: 45 Questions (180 Marks)<br>
+                • Chemistry: 45 Questions (180 Marks)<br>
+                • Biology: 90 Questions (360 Marks)<br><br>
+                <em>Time limit is exactly 180 Minutes (3 Hours).<br>Correct Answer: +4 | Incorrect Answer: -1</em>
+            </div>
+
+            <div class="agree-box">
+                <input type="checkbox" id="agree-chk" onchange="checkForm()">
+                <label style="font-weight: 600; font-size: 1.1rem;">I am ready to attempt the exam on Pariksha.com.</label>
+            </div>
+            <button class="btn-start" id="start-btn" onclick="startExam()">START EXAM NOW</button>
+        </div>
+    </div>
+
+    <!-- 2. EXAM SCREEN -->
+    <div class="screen" id="exam-screen">
+        <div class="card exam-area">
+            <div class="subject-tabs">
+                <div class="tab active" onclick="switchSub(0)">Physics (45)</div>
+                <div class="tab" onclick="switchSub(1)">Chemistry (45)</div>
+                <div class="tab" onclick="switchSub(2)">Biology (90)</div>
+            </div>
+            <div class="q-header">
+                <div class="q-num" id="q-no">Q. 1</div>
+                <div class="q-badge" id="q-status">Pending</div>
+            </div>
+            <div class="q-body">
+                <div id="q-text" style="margin-bottom: 25px; font-weight: 500;">Loading...</div>
+                <div class="options-list" id="opts-container"></div>
+            </div>
+            <div class="actions" id="exam-actions">
+                <div style="display:flex; gap: 15px;">
+                    <button class="btn btn-mark" onclick="markAns()">Mark for Review</button>
+                    <button class="btn btn-outline" onclick="clearAns()">Clear</button>
+                </div>
+                <div style="display:flex; gap: 15px;">
+                    <button class="btn btn-outline" onclick="prevQ()">Previous</button>
+                    <button class="btn btn-primary" onclick="saveNext()">Save & Next</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card palette-area">
+            <div class="legend-grid">
+                <div class="legend-item"><div class="l-box" data-status="ans"></div> Answered</div>
+                <div class="legend-item"><div class="l-box" data-status="unans"></div> Not Answered</div>
+                <div class="legend-item"><div class="l-box"></div> Not Visited</div>
+                <div class="legend-item"><div class="l-box" data-status="mark"></div> Marked</div>
+            </div>
+            <div class="palette-title" id="pal-title">Physics Panel</div>
+            <div class="grid-wrap"><div class="p-grid" id="palette-grid"></div></div>
+            <div class="submit-wrap">
+                <button class="btn-submit" onclick="showConfirmPopup()">SUBMIT FINAL EXAM</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. RESULT SCREEN WITH 10 GRAPHS -->
+    <div class="screen" id="result-screen">
+        <div class="res-container">
+            
+            <div class="card res-hero">
+                <div class="res-greeting">
+                    <h1>Pariksha.com Analytics</h1>
+                    <div class="wishes-text" id="dynamic-wishes">Analyzing your performance...</div>
+                </div>
+                <div class="score-display">
+                    <h2 id="res-score">0</h2><span>Marks / 720</span>
+                </div>
+            </div>
+
+            <!-- 10 Graphs Dashboard -->
+            <div class="card graph-card">
+                <div class="graph-title">Complete Performance Breakdown</div>
+                
+                <div class="graphs-grid-container">
+                    <!-- Left Column -->
+                    <div class="bar-container">
+                        <!-- G1 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">1. Physics Marks</span><span class="bar-score" id="s-g1">0/180</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g1" id="f-g1" style="width: 0%;"></div></div>
+                        </div>
+                        <!-- G2 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">2. Chemistry Marks</span><span class="bar-score" id="s-g2">0/180</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g2" id="f-g2" style="width: 0%;"></div></div>
+                        </div>
+                        <!-- G3 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">3. Biology Marks</span><span class="bar-score" id="s-g3">0/360</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g3" id="f-g3" style="width: 0%;"></div></div>
+                        </div>
+                        <!-- G4 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">4. Overall Attempt Rate</span><span class="bar-score" id="s-g4">0%</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g4" id="f-g4" style="width: 0%;"></div></div>
+                        </div>
+                        <!-- G5 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">5. Overall Accuracy</span><span class="bar-score" id="s-g5">0%</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g5" id="f-g5" style="width: 0%;"></div></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="bar-container">
+                        <!-- G6 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">6. Physics Accuracy</span><span class="bar-score" id="s-g6">0%</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g6" id="f-g6" style="width: 0%;"></div></div>
+                        </div>
+                        <!-- G7 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">7. Chemistry Accuracy</span><span class="bar-score" id="s-g7">0%</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g7" id="f-g7" style="width: 0%;"></div></div>
+                        </div>
+                        <!-- G8 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">8. Biology Accuracy</span><span class="bar-score" id="s-g8">0%</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g8" id="f-g8" style="width: 0%;"></div></div>
+                        </div>
+                        <!-- G9 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">9. Correct Questions Ratio</span><span class="bar-score" id="s-g9">0/180</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g9" id="f-g9" style="width: 0%;"></div></div>
+                        </div>
+                        <!-- G10 -->
+                        <div class="bar-row">
+                            <div class="bar-header"><span class="bar-label">10. Overall Score Percent</span><span class="bar-score" id="s-g10">0%</span></div>
+                            <div class="bar-track"><div class="bar-fill fill-g10" id="f-g10" style="width: 0%;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="res-actions">
+                <button class="res-btn-blue" onclick="window.location.reload()">Restart Mock Test on Pariksha.com</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Submit Modal -->
+    <div class="overlay" id="confirm-modal">
+        <div class="modal-card">
+            <h2>Final Submission</h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px; font-size: 1.1rem;">Are you sure you want to submit? You won't be able to change your answers after this.</p>
+            <div style="background: var(--bg-main); padding: 20px; border-radius: 12px; margin-bottom: 25px; font-weight: 700; display:flex; justify-content:space-around; border: 1px solid var(--border-light);">
+                <div style="color:var(--c-ans)">Attempted<br><span id="conf-att" style="font-size:2.2rem; color: var(--text-dark);">0</span></div>
+                <div style="color:var(--c-unans)">Left<br><span id="conf-unatt" style="font-size:2.2rem; color: var(--text-dark);">180</span></div>
+            </div>
+            <div style="display:flex; gap: 15px;">
+                <button class="btn btn-outline" style="flex:1; padding:15px; font-size:1.1rem; font-family:'Outfit'; font-weight:700;" onclick="closeConfirmPopup()">Cancel</button>
+                <button class="btn btn-primary" style="flex:1; background: #10b981; padding:15px; font-size:1.1rem; font-family:'Outfit';" onclick="generateResult()">Yes, Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleTheme() { document.body.classList.toggle('dark-mode'); }
+
+        function checkForm() {
+            const chk = document.getElementById('agree-chk').checked;
+            const btn = document.getElementById('start-btn');
+            if(chk) btn.classList.add('active');
+            else btn.classList.remove('active');
+        }
+
+        // --- CORE LOGIC (180 Qs) ---
+        const TotalQ = 180;
+        const subData = [
+            { name: "Physics", start: 0, end: 44, total: 45 },
+            { name: "Chemistry", start: 45, end: 89, total: 45 },
+            { name: "Biology", start: 90, end: 179, total: 90 }
+        ];
+        
+        // Timer set to exactly 180 minutes
+        let c_q = 0; let c_sub = 0; let timeLeft = 180 * 60; let timerInterval;
+        let ansArray = new Array(TotalQ).fill(null);
+        let stsArray = new Array(TotalQ).fill('unvisited'); 
+        
+        const qData = [];
+        for(let i=0; i<TotalQ; i++) {
+            let sIdx = i < 45 ? 0 : (i < 90 ? 1 : 2);
+            let correctOpt = Math.floor(Math.random() * 4);
+            qData.push({
+                sub: sIdx,
+                text: `Pariksha.com Official Question #${i+1}: What is the standard scientific conclusion for this ${subData[sIdx].name} problem?`,
+                opts: ["Statement 1 is experimentally proven.", "Calculation results in a positive constant.", "The reaction/force is inversely proportional.", "Data does not support any of the above."],
+                correct: correctOpt
+            });
+        }
+
+        function startExam() {
+            document.getElementById('instruction-screen').classList.remove('active');
+            document.getElementById('exam-screen').classList.add('active');
+            
+            timerInterval = setInterval(() => {
+                if(timeLeft <= 0) generateResult();
+                timeLeft--;
+                let h = Math.floor(timeLeft/3600); let m = Math.floor((timeLeft%3600)/60); let s = timeLeft%60;
+                // Since it's exactly 180 mins, we can just show MM:SS format if H=0, else HH:MM:SS
+                if (h > 0) {
+                    document.getElementById('global-timer').textContent = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                } else {
+                    document.getElementById('global-timer').textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                }
+            }, 1000);
+            renderQ();
+        }
+
+        function renderQ() {
+            if(qData[c_q].sub !== c_sub) switchSubUI(qData[c_q].sub);
+            
+            let relQ = c_q - subData[c_sub].start + 1;
+            document.getElementById('q-no').textContent = `Question ${relQ}`;
+            document.getElementById('q-text').textContent = qData[c_q].text;
+            
+            const badge = document.getElementById('q-status');
+            const optBox = document.getElementById('opts-container');
+            optBox.innerHTML = '';
+
+            if(stsArray[c_q] === 'unvisited') { stsArray[c_q] = 'unans'; }
+            let s = stsArray[c_q];
+            
+            if(s === 'ans' || s === 'mark-ans') { badge.textContent = "Saved"; badge.style.color = "var(--c-ans)"; }
+            else if(s === 'mark') { badge.textContent = "Marked"; badge.style.color = "var(--c-mark)"; }
+            else { badge.textContent = "Pending"; badge.style.color = "var(--c-unans)"; }
+
+            qData[c_q].opts.forEach((op, idx) => {
+                let div = document.createElement('div');
+                div.className = `opt-item ${ansArray[c_q] === idx ? 'selected' : ''}`;
+                div.onclick = () => { ansArray[c_q] = idx; renderQ(); };
+                div.innerHTML = `<input type="radio" ${ansArray[c_q] === idx ? 'checked' : ''}> <span>${op}</span>`;
+                optBox.appendChild(div);
+            });
+            
+            renderPal(); 
+        }
+
+        function renderPal() {
+            const grid = document.getElementById('palette-grid');
+            grid.innerHTML = '';
+            
+            let st = subData[c_sub].start;
+            let end = subData[c_sub].end;
+
+            for(let i = st; i <= end; i++) {
+                let btn = document.createElement('div');
+                let status = stsArray[i]; 
+                
+                btn.className = `p-btn ${i === c_q ? 'active' : ''}`;
+                btn.setAttribute('data-status', status); 
+                btn.textContent = (i - st) + 1;
+                btn.onclick = () => { c_q = i; renderQ(); };
+                grid.appendChild(btn);
+            }
+        }
+
+        function switchSub(idx) { c_sub = idx; c_q = subData[idx].start; renderQ(); }
+        function switchSubUI(idx) { 
+            c_sub = idx; 
+            document.getElementById('pal-title').textContent = `${subData[idx].name} Panel`; 
+            document.querySelectorAll('.tab').forEach((t, i) => t.className = `tab ${i===idx ? 'active':''}`); 
+        }
+
+        function saveNext() {
+            if(ansArray[c_q] !== null) stsArray[c_q] = 'ans'; else stsArray[c_q] = 'unans';
+            if(c_q < TotalQ-1) c_q++;
+            renderQ();
+        }
+        function markAns() { 
+            if(ansArray[c_q] !== null) stsArray[c_q] = 'mark-ans'; else stsArray[c_q] = 'mark'; 
+            if(c_q < TotalQ-1) c_q++; 
+            renderQ(); 
+        }
+        function clearAns() { ansArray[c_q] = null; stsArray[c_q] = 'unans'; renderQ(); }
+        function prevQ() { if(c_q > 0) { c_q--; renderQ(); } }
+
+        function showConfirmPopup() {
+            let attempted = ansArray.filter(x => x !== null).length;
+            document.getElementById('conf-att').textContent = attempted;
+            document.getElementById('conf-unatt').textContent = TotalQ - attempted;
+            document.getElementById('confirm-modal').style.display = 'flex';
+        }
+        function closeConfirmPopup() { document.getElementById('confirm-modal').style.display = 'none'; }
+
+        // --- ADVANCED RESULTS & 10 GRAPHS ENGINE ---
+        function generateResult() {
+            clearInterval(timerInterval);
+            closeConfirmPopup();
+            document.getElementById('exam-screen').classList.remove('active');
+            document.getElementById('result-screen').classList.add('active');
+            document.getElementById('global-timer').style.display = 'none';
+
+            let correct = 0, wrong = 0, attempted = 0;
+            let subScores = [0, 0, 0]; 
+            let subCorrect = [0, 0, 0];
+            let subAttempt = [0, 0, 0];
+
+            for(let i=0; i<TotalQ; i++) {
+                if(ansArray[i] !== null) {
+                    attempted++;
+                    let subIdx = qData[i].sub;
+                    subAttempt[subIdx]++;
+                    if(ansArray[i] === qData[i].correct) { 
+                        correct++; subCorrect[subIdx]++; subScores[subIdx] += 4; 
+                    } else { 
+                        wrong++; subScores[subIdx] -= 1; 
+                    }
+                }
+            }
+
+            let totalScore = (correct * 4) - wrong; // Max 720
+            
+            // Dynamic Wishes Logic based on Pariksha.com Score
+            let wishMsg = ""; let wishColor = "#10b981";
+            if(totalScore >= 650) { wishMsg = "Outstanding! Top Medical Colleges await you."; }
+            else if(totalScore >= 500) { wishMsg = "Great effort! You're clearly on the right track."; wishColor = "#3b82f6"; }
+            else if(totalScore >= 300) { wishMsg = "Good attempt! Consistent revision will boost your score."; wishColor = "#f59e0b"; }
+            else { wishMsg = "Don't give up! Analyze your weak points and bounce back stronger."; wishColor = "#ef4444"; }
+            
+            let wObj = document.getElementById('dynamic-wishes');
+            wObj.textContent = wishMsg; wObj.style.color = wishColor;
+            document.getElementById('res-score').textContent = Math.max(0, totalScore);
+
+            // 10 Graph Data Calculations
+            let p_score = Math.max(0, subScores[0]); let p_per = (p_score/180)*100;
+            let c_score = Math.max(0, subScores[1]); let c_per = (c_score/180)*100;
+            let b_score = Math.max(0, subScores[2]); let b_per = (b_score/360)*100;
+            
+            let att_rate = (attempted / TotalQ) * 100;
+            let overall_acc = attempted > 0 ? (correct / attempted) * 100 : 0;
+            let p_acc = subAttempt[0] > 0 ? (subCorrect[0]/subAttempt[0])*100 : 0;
+            let c_acc = subAttempt[1] > 0 ? (subCorrect[1]/subAttempt[1])*100 : 0;
+            let b_acc = subAttempt[2] > 0 ? (subCorrect[2]/subAttempt[2])*100 : 0;
+            
+            let corr_rate = (correct / TotalQ) * 100;
+            let total_score_per = Math.max(0, (totalScore / 720) * 100);
+
+            // Smoothly Animate the 10 Graphs
+            setTimeout(() => {
+                // G1: Phy
+                document.getElementById('f-g1').style.width = `${p_per}%`; document.getElementById('s-g1').textContent = `${p_score}/180`;
+                // G2: Che
+                document.getElementById('f-g2').style.width = `${c_per}%`; document.getElementById('s-g2').textContent = `${c_score}/180`;
+                // G3: Bio
+                document.getElementById('f-g3').style.width = `${b_per}%`; document.getElementById('s-g3').textContent = `${b_score}/360`;
+                // G4: Attempt Rate
+                document.getElementById('f-g4').style.width = `${att_rate}%`; document.getElementById('s-g4').textContent = `${Math.round(att_rate)}%`;
+                // G5: Overall Accuracy
+                document.getElementById('f-g5').style.width = `${overall_acc}%`; document.getElementById('s-g5').textContent = `${Math.round(overall_acc)}%`;
+                // G6: Phy Acc
+                document.getElementById('f-g6').style.width = `${p_acc}%`; document.getElementById('s-g6').textContent = `${Math.round(p_acc)}%`;
+                // G7: Che Acc
+                document.getElementById('f-g7').style.width = `${c_acc}%`; document.getElementById('s-g7').textContent = `${Math.round(c_acc)}%`;
+                // G8: Bio Acc
+                document.getElementById('f-g8').style.width = `${b_acc}%`; document.getElementById('s-g8').textContent = `${Math.round(b_acc)}%`;
+                // G9: Correct Ratio
+                document.getElementById('f-g9').style.width = `${corr_rate}%`; document.getElementById('s-g9').textContent = `${correct}/180`;
+                // G10: Total Score %
+                document.getElementById('f-g10').style.width = `${total_score_per}%`; document.getElementById('s-g10').textContent = `${Math.round(total_score_per)}%`;
+            }, 300);
+        }
+    </script>
+</body>
+</html>
